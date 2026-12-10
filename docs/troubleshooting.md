@@ -13,52 +13,70 @@
 
 # Troubleshooting
 
-Consumers and contributors can use this guide to diagnose common errors while
-setting up credentials, building QNX Software Development Platform (SDP)
-artifacts, or maintaining this repository. It covers common symptoms and does
-not replace the [user guide](user-guide.md) or
-[developer guide](developer-guide.md). The QNX Software Center
-command-line interface (CLI) handles SDP installation.
+Use this guide to diagnose common errors while configuring access, building an
+SDP, or maintaining this repository. For the setup procedure, see
+[Configure credentials and license](configure.md) and
+[Build an SDP and use the output](build.md).
 
-## Troubleshoot consumer builds
+## Troubleshoot SDP builds
 
-The following table maps consumer symptoms to likely causes and fixes:
+The following table maps symptoms to checks:
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
-| `No myQNX credentials: ...` | No complete `machine qnx.com` entry in `~/.netrc` and no `MYQNX_*` variables forwarded. | Set up [credentials](license-and-credentials.md#set-up-myqnx-credentials). |
-| `--user and --password must be given together` | Only one of `MYQNX_USER` or `MYQNX_PASSWORD` is forwarded. | Set both variables or neither. |
-| `No patchset found for SDP version` | `sdp_version` has no directory in `patchsets/`. | Use a supported version or set `patchset`. |
-| Action fails with an authentication or license error. | The account lacks a license for the baseline or packages. | Check the license in your [QNX account](https://www.qnx.com/account/index.html#products) and [activate it](license-and-credentials.md#activate-the-license-key). |
-| Download fails with 401/403, or a checksum mismatch occurs because the download is an HTML login page. | `qnx.com` requires authentication. | Configure [authenticated downloads](user-guide.md#authenticate-downloads). |
-| Fetch or CLI cannot reach the network. | Your network requires a proxy. | Set `use_proxy`, `proxy_host`, and `proxy_port`. |
-| The QNX toolchain configured by [`bazel_cpp_toolchains`](https://github.com/eclipse-score/bazel_cpp_toolchains) reports a missing license. | The license file is not at the configured `license_path`. | Check `license_path`. Its default is `/opt/score_qnx/license/licenses`; see [toolchain license setup](license-and-credentials.md#configure-the-s-core-toolchain-license-file). |
-| Module resolution fails. | The registry is unreachable or not configured. | Add the `--registry` flags from [Add the module](user-guide.md#add-the-module). |
+| Symptom | Check |
+| --- | --- |
+| `No myQNX credentials` | Add a complete `qnx.com` entry to `~/.netrc` or forward both `MYQNX_*` variables. Check that the build action can access the file. See [Set up myQNX credentials](configure.md#set-up-myqnx-credentials). |
+| `--user and --password must be given together` | Forward both `MYQNX_USER` and `MYQNX_PASSWORD`, or neither. See [Pass credentials to the rule](configure.md#pass-credentials-to-the-rule). |
+| `No patchset found for SDP version` | Select 8.0.5 or 8.0.6, or provide an explicit `patchset` for your version. |
+| Installation reports an authentication or license error | Check the entitlements in your [QNX account](https://www.qnx.com/account/index.html#products) and [activate the license](configure.md#activate-the-license-key). |
+| A QNX tool reports a missing license | Check that the activated license is available at the path configured for that tool. The SDP rule doesn't copy the license into its output; see [Activate the license key](configure.md#activate-the-license-key). |
+| Installer download fails with 401, 403, or a checksum mismatch | Check download access and the credential helper. QNX can return a login page instead of the installer; don't replace the expected checksum with a checksum of that page. See [Build from another module](build.md#build-from-another-module) for helper setup. |
+| The installer or CLI can't reach the network | Check network access. For the CLI, configure `use_proxy`, `proxy_host`, and `proxy_port` on the rule; Bazel downloads may need separate proxy settings. |
+| Module resolution fails | Check network access and the registry configuration in [Build from another module](build.md#build-from-another-module). |
 
-## Troubleshoot contributor builds
+## Troubleshoot the installer and credential helper
 
-The following table maps contributor symptoms to likely causes and fixes:
+The following table covers errors from the installer and credential helper:
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
-| `Failed to extract QNX Software Center: ...` during fetch. | The installer exited with a nonzero status. | Read the printed output. Check disk space and confirm that the file is the Linux `.run` installer. |
-| Installer fetch reaches the 300-second timeout. | Disk or network access is slow. | Retry, or raise `timeout` in [rules/qnx_softwarecentercli.bzl](../rules/qnx_softwarecentercli.bzl). |
-| Download checksum does not match. | `sha256` is wrong in [MODULE.bazel](../MODULE.bazel), or `qnx.com` returned a login or authorization page instead of the installer. Bazel hashes that response as a downloaded file, so an authentication failure can look like a checksum mismatch. | Check [download authentication](user-guide.md#authenticate-downloads). Confirm that the downloaded file is the installer before checking its checksum with `sha256sum`. Do not replace the expected checksum with the checksum of an error page. |
-| Wrapper reports `failed to run` for the installer. | The installer path is wrong or the file is not executable. | Fetch the installer again with the command in [Maintain the installer](developer-guide.md#maintain-the-installer). |
-| Helper reports `URI must use HTTPS`. | The URI uses HTTP instead of HTTPS. | Use an HTTPS URL on `qnx.com` or one of its subdomains. |
-| Helper reports `Unsupported domain`. | The URI host is not `qnx.com` or a subdomain. | This is expected for non-QNX domains. The helper accepts HTTPS `qnx.com` and subdomains only. |
-| `Failed getting credentials from environment or .netrc` | No `SCORE_QNX_*` pair or `.netrc` entry is available. | Provide a complete credential pair as described in [Credential sources](license-and-credentials.md#credential-sources). |
-| `Failed to get myQNX cookie from login page` | QNX rejected the credentials. | Verify your credentials on qnx.com. |
-| The `bzlmod-lock` CI check fails. | `MODULE.bazel.lock` is stale. | Run `bazel mod deps --lockfile_mode=update` and commit the updated lockfile. |
+| Symptom | Check |
+| --- | --- |
+| `Failed to extract QNX Software Center` | Check the reported installer output and available disk space. Confirm that the download is the Linux `.run` installer. |
+| Installer setup reaches the 300-second timeout | Check disk and network access, then retry. Contributors can adjust the timeout in [`rules/qnx_softwarecentercli.bzl`](../rules/qnx_softwarecentercli.bzl) if needed. |
+| Installer download checksum doesn't match | Check download authentication and confirm that the response is the installer, not an error page. Contributors can compare the installer's `sha256sum` with `sha256` in [`MODULE.bazel`](../MODULE.bazel); don't use the checksum of an error page. |
+| Wrapper reports `failed to run` for the installer | Check that the installer path exists and is executable, then try [refetching the installer](#refetch-the-installer). |
+| `URI must use HTTPS` | Use an HTTPS URL on `qnx.com` or one of its subdomains. |
+| `Unsupported domain` | Check the requested hostname and credential-helper scope. The helper accepts only `qnx.com` and its subdomains. |
+| `Failed getting credentials from environment or .netrc` | Provide both `SCORE_QNX_USER` and `SCORE_QNX_PASSWORD`, or a complete `qnx.com` entry in `~/.netrc`. Check that the helper is executable. See [Credential sources](reference.md#credential-sources). |
+| `Failed to get myQNX cookie from login page` | Check your credentials and QNX account access; confirm you can sign in to qnx.com. |
 
-## Force a refetch
+## Update a stale lockfile
 
-To fetch the installer again, run:
+If the `bzlmod-lock` continuous integration (CI) check fails because
+`MODULE.bazel.lock` is stale, run the following command from this repository's
+root:
 
 ```sh
-bazel fetch --force @qnx_softwarecentercli//:installer
+bazel mod deps --lockfile_mode=update
 ```
 
-As a last resort, `bazel clean --expunge` removes the entire Bazel output base,
-including cached downloads and build outputs. You must rebuild affected targets
-after running it.
+Review and commit the updated lockfile.
+
+## Refetch the installer
+
+To force Bazel to fetch the installer repository again, run this command from
+the root of this repository:
+
+```sh
+bazel fetch --force @qnx_softwarecentercli//:installer \
+  '--credential_helper=*.qnx.com=%workspace%/tools/qnx_credential_helper.py'
+```
+
+The credential helper flag is explicit because the root `.bazelrc` configures
+it for builds. A refetch can still use Bazel's download cache. After the fetch
+succeeds, retry the build.
+
+As a last resort, `bazel clean --expunge` removes the entire Bazel output
+base and stops its server. This deletes build outputs and affects other work
+using that output base; preserve any needed outputs and rebuild affected
+targets afterward.
+
+For option defaults and credential precedence, see [References](reference.md).
