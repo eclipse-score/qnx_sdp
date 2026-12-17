@@ -48,7 +48,8 @@ Run these steps from the root of this repository:
    ```
 
    This target builds SDP 8.0.5. For SDP 8.0.6, use
-   `bazel build //:qnx_sdp_806`.
+   `bazel build //:qnx_sdp_806`. If you build behind an HTTP/HTTPS proxy, see
+   [Build behind an HTTP/HTTPS proxy](#build-behind-an-httphttps-proxy).
 
 2. Confirm that Bazel reports a successful build and that the output contains
    the SDP directories and generated BUILD file:
@@ -158,14 +159,38 @@ For SDP 8.0.6, use `@score_qnx_sdp//:qnx_sdp_806` instead. Bazel reports
 the output directory after a successful build. It contains `host/`, `target/`,
 and the generated `BUILD.bazel`.
 
+## Build behind an HTTP/HTTPS proxy
+
+When `use_proxy` is `False` (the default, including for the bundled targets),
+`qnx_sdp` reads `http_proxy`, `https_proxy`, and `no_proxy` from Bazel's
+`default_shell_env` and passes them to QNX Software Center.
+
+Pass each variable with an explicit `=VALUE` via `--action_env`:
+
+```sh
+bazel build \
+  --action_env=http_proxy="$http_proxy" \
+  --action_env=https_proxy="$https_proxy" \
+  --action_env=no_proxy="$no_proxy" \
+  //:qnx_sdp_805
+```
+
+If your proxy address is static, you can add explicit values to your user
+Bazel configuration file (`~/.bazelrc` on Linux) instead of passing flags on
+every command:
+
+```text
+build --action_env=http_proxy=http://PROXY_HOST:PROXY_PORT
+build --action_env=https_proxy=http://PROXY_HOST:PROXY_PORT
+build --action_env=no_proxy=127.0.0.1,localhost
+```
+
 ## Use the output
 
 The output is a Bazel tree artifact, not a source directory. Bazel can remove
 it when outputs are cleaned. Copy the directory to a stable location if you
 need it outside the build. Follow QNX license terms when distributing it.
-For a packaging example, see [`tests/BUILD`](../tests/BUILD). That workspace
-configures a proxy at `127.0.0.1:48159`; omit or change its proxy settings
-when they don't match your environment.
+For a packaging example, see [`tests/BUILD`](../tests/BUILD).
 
 For rule options and output metadata, see [References](reference.md). If a
 build fails, see [Troubleshooting](troubleshooting.md).

@@ -15,6 +15,8 @@
 
 load("@rules_pkg//pkg:providers.bzl", "PackageVariablesInfo")
 
+_PROXY_ENV_VARS = ("http_proxy", "https_proxy", "no_proxy")
+
 _sdp_attrs = {
     "baseline": attr.string(
         default = "qnx800",
@@ -111,9 +113,15 @@ def _qnx_sdp_impl(ctx):
     if ctx.attr.clean_install:
         args.add("-cleanInstall")
     args.add("-mirrorBaseline", ctx.attr.baseline)
+    env = {}
     if ctx.attr.use_proxy:
         args.add("-proxy.host", ctx.attr.proxy_host)
         args.add("-proxy.port", ctx.attr.proxy_port)
+    else:
+        for var in _PROXY_ENV_VARS:
+            value = ctx.configuration.default_shell_env.get(var)
+            if value:
+                env[var] = value
     args.add("-importAndInstall", patchset)
     ctx.actions.run(
         inputs = inputs,
@@ -124,6 +132,7 @@ def _qnx_sdp_impl(ctx):
             ctx.attr._installer[DefaultInfo].files_to_run,
         ] + ctx.attr._installer[DefaultInfo].default_runfiles.files.to_list(),
         arguments = [args],
+        env = env,
     )
     return [
         DefaultInfo(files = depset([qnx_sdp_dir])),

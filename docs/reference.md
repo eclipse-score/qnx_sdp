@@ -28,10 +28,17 @@ Bazel target attributes:
 | `patchset` | None | Label of a patchset file to use instead of a bundled patchset. |
 | `baseline` | `"qnx800"` | Baseline passed to QNX Software Center. |
 | `clean_install` | `True` | Passes `-cleanInstall` to remove an existing baseline installation and its files. |
-| `use_proxy` | `False` | Enables the QNX Software Center proxy options. |
+| `use_proxy` | `False` | Enables explicit QNX Software Center proxy flags (`proxy_host`, `proxy_port`), overriding proxy environment variables. |
 | `proxy_host` | `"localhost"` | Proxy host, used when `use_proxy` is true. |
 | `proxy_port` | `"8080"` | Proxy port as a string, used when `use_proxy` is true. |
 | `set_build_file` | `True` | Copies the BUILD template to the SDP root as `BUILD.bazel`. |
+
+When `use_proxy` is `False`, the rule reads lowercase `http_proxy`,
+`https_proxy`, and `no_proxy` from `ctx.configuration.default_shell_env` and
+passes them to QNX Software Center. Pass them with explicit values via
+`--action_env=KEY=VALUE` (for example, `--action_env=https_proxy="$https_proxy"`).
+See
+[Build behind an HTTP/HTTPS proxy](build.md#build-behind-an-httphttps-proxy).
 
 QNX warns that `-cleanInstall` deletes all files in the active installation.
 See the [QNX Software Center command-line reference](https://www.qnx.com/developers/docs/qsc/com.qnx.doc.qsc.user_guide/topic/commandline_qsc.html).

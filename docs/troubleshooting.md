@@ -30,7 +30,7 @@ The following table maps symptoms to checks:
 | Installation reports an authentication or license error | Check the entitlements in your [QNX account](https://www.qnx.com/account/index.html#products) and [activate the license](configure.md#activate-the-license-key). |
 | A QNX tool reports a missing license | Check that the activated license is available at the path configured for that tool. The SDP rule doesn't copy the license into its output; see [Activate the license key](configure.md#activate-the-license-key). |
 | Installer download fails with 401, 403, or a checksum mismatch | Check download access and the credential helper. QNX can return a login page instead of the installer; don't replace the expected checksum with a checksum of that page. See [Build from another module](build.md#build-from-another-module) for helper setup. |
-| The installer or CLI can't reach the network | Check network access. For the CLI, configure `use_proxy`, `proxy_host`, and `proxy_port` on the rule; Bazel downloads may need separate proxy settings. |
+| The installer or CLI can't reach the network | Check network access and proxy settings. Pass proxy variables via `--action_env=https_proxy="$https_proxy"` (see [Build behind an HTTP/HTTPS proxy](build.md#build-behind-an-httphttps-proxy)), or set `use_proxy`, `proxy_host`, and `proxy_port` on the rule explicitly. |
 | Module resolution fails | Check network access and the registry configuration in [Build from another module](build.md#build-from-another-module). |
 
 ## Troubleshoot the installer and credential helper
