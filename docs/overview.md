@@ -20,9 +20,9 @@ toolchain or running QNX binaries.
 
 `score_qnx_sdp` downloads and installs the QNX Software Center command-line
 interface (CLI). The `qnx_sdp` rule uses the CLI to install an SDP baseline
-and a patchset into a Bazel directory artifact. By default, the rule adds a
-`BUILD.bazel` file to that directory. You can use the output as an input to
-other Bazel rules or package it for later use.
+and a patchset into a Bazel directory artifact. By default, the rule adds
+`BUILD.bazel` and an empty `REPO.bazel` file to that directory. You can use
+the output as an input to other Bazel rules or package it for later use.
 
 The repository includes patchsets and targets for SDP 8.0.5 and 8.0.6. The
 rule defaults to 8.0.5. The installer accepts QNX Software Center license

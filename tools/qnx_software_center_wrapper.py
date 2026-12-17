@@ -18,7 +18,8 @@
 Adds the myQNX credentials to the CLI invocation so that they do not have to
 appear in the caller's (e.g. Bazel action) command line.
 
-Can optionally copy a BUILD file template into the generated package.
+Can optionally copy a BUILD file template and create an empty REPO.bazel into
+the generated package.
 
 Credentials are resolved in this order:
   1. --user and --password options of this wrapper (must be given together)
@@ -173,7 +174,7 @@ def parse_args(argv: Sequence[str]) -> Tuple[argparse.Namespace, List[str]]:
     parser.add_argument(
         "-t",
         "--template",
-        help="Path to BUILD.bazel template file to copy into the package root",
+        help="Path to BUILD.bazel template file to copy into the package root (also creates an empty REPO.bazel)",
         default=None,
     )
 
@@ -191,7 +192,7 @@ def parse_args(argv: Sequence[str]) -> Tuple[argparse.Namespace, List[str]]:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Resolve credentials, run qnxsoftwarecenter_clt, and optionally copy BUILD file.
+    """Resolve credentials, run qnxsoftwarecenter_clt, and optionally add Bazel root files.
 
     Args:
         argv: Command line arguments without the program name. Defaults to sys.argv[1:].
@@ -211,14 +212,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if exit_code != 0:
             return exit_code
 
-        # Copy template to BUILD.bazel in the destination if requested
+        # Copy template to BUILD.bazel and create an empty REPO.bazel if requested
         if args.template and args.destination:
+            build_bazel_path = os.path.join(args.destination, "BUILD.bazel")
             try:
-                build_bazel_path = os.path.join(args.destination, "BUILD.bazel")
                 shutil.copy2(args.template, build_bazel_path)
             except OSError as exc:
                 eprint(
                     f"qnx_software_center_wrapper: failed to copy template to {build_bazel_path}: {exc}"
+                )
+                return 1
+
+            repo_bazel_path = os.path.join(args.destination, "REPO.bazel")
+            try:
+                with open(repo_bazel_path, "w", encoding="utf-8"):
+                    pass
+            except OSError as exc:
+                eprint(
+                    f"qnx_software_center_wrapper: failed to create {repo_bazel_path}: {exc}"
                 )
                 return 1
 

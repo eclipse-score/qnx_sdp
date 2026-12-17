@@ -52,10 +52,11 @@ Run these steps from the root of this repository:
    [Build behind an HTTP/HTTPS proxy](#build-behind-an-httphttps-proxy).
 
 2. Confirm that Bazel reports a successful build and that the output contains
-   the SDP directories and generated BUILD file:
+   the SDP directories and generated `BUILD.bazel` and `REPO.bazel` files:
 
    ```sh
    ls bazel-bin/qnx_sdp_805/BUILD.bazel \
+      bazel-bin/qnx_sdp_805/REPO.bazel \
       bazel-bin/qnx_sdp_805/host \
       bazel-bin/qnx_sdp_805/target
    ```
@@ -142,8 +143,8 @@ through 6, then see
    ```
 
    Confirm that Bazel succeeds and that `bazel-bin/qnx_sdp/` contains the SDP
-   directories `host/` and `target/` and the generated `BUILD.bazel`. The
-   output directory is named after the target.
+   directories `host/` and `target/` and the generated `BUILD.bazel` and
+   `REPO.bazel` files. The output directory is named after the target.
 
 ## Use a bundled target from another module
 
@@ -157,7 +158,7 @@ bazel build @score_qnx_sdp//:qnx_sdp_805
 
 For SDP 8.0.6, use `@score_qnx_sdp//:qnx_sdp_806` instead. Bazel reports
 the output directory after a successful build. It contains `host/`, `target/`,
-and the generated `BUILD.bazel`.
+`BUILD.bazel`, and `REPO.bazel`.
 
 ## Build behind an HTTP/HTTPS proxy
 

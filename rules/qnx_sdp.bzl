@@ -44,7 +44,7 @@ _sdp_attrs = {
     ),
     "set_build_file": attr.bool(
         default = True,
-        doc = "Whether to set the build template file, default is True.",
+        doc = "Whether to copy the BUILD.bazel template and create an empty REPO.bazel at the package root, default is True.",
     ),
     "use_proxy": attr.bool(
         default = False,

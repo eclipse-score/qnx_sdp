@@ -31,7 +31,7 @@ Bazel target attributes:
 | `use_proxy` | `False` | Enables explicit QNX Software Center proxy flags (`proxy_host`, `proxy_port`), overriding proxy environment variables. |
 | `proxy_host` | `"localhost"` | Proxy host, used when `use_proxy` is true. |
 | `proxy_port` | `"8080"` | Proxy port as a string, used when `use_proxy` is true. |
-| `set_build_file` | `True` | Copies the BUILD template to the SDP root as `BUILD.bazel`. |
+| `set_build_file` | `True` | Copies the BUILD template to the SDP root as `BUILD.bazel` and creates an empty `REPO.bazel` alongside it. |
 
 When `use_proxy` is `False`, the rule reads lowercase `http_proxy`,
 `https_proxy`, and `no_proxy` from `ctx.configuration.default_shell_env` and
