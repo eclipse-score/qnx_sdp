@@ -189,8 +189,23 @@ build --action_env=no_proxy=127.0.0.1,localhost
 ## Use the output
 
 The output is a Bazel tree artifact, not a source directory. Bazel can remove
-it when outputs are cleaned. Copy the directory to a stable location if you
-need it outside the build. Follow QNX license terms when distributing it.
+it when outputs are cleaned. To build and copy the bundled SDP 8.0.5 output to
+a stable location, run:
+
+```sh
+bazel run //:copy_qnx_sdp -- "DESTINATION"
+```
+
+Replace `DESTINATION` with a path that doesn't exist; its parent directory must
+exist. Relative paths are resolved from the directory where you run Bazel.
+The script follows symbolic links and copies their contents, including
+targets outside the output directory, so the copy doesn't depend on those
+links. It makes the copied files and directories writable by their owner,
+while retaining their other permissions. The copy fails for dangling or cyclic
+links and may leave an incomplete destination. For other SDP targets, copy
+their output separately.
+
+Follow QNX license terms when distributing an SDP.
 For a packaging example, see [`tests/BUILD`](../tests/BUILD).
 
 For rule options and output metadata, see [References](reference.md). If a

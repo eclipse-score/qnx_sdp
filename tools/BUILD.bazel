@@ -15,6 +15,7 @@ load("@rules_python//python:defs.bzl", "py_binary")
 
 exports_files([
     "qnx_credential_helper.py",
+    "sdp_copy.sh",
 ])
 
 py_binary(

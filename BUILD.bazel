@@ -43,11 +43,28 @@ copyright_checker(
     visibility = ["//visibility:public"],
 )
 
-qnx_sdp(
-    name = "qnx_sdp_805",
-)
+QNX_SDP_VERSION = [
+    "8.0.5",
+    "8.0.6",
+]
 
-qnx_sdp(
-    name = "qnx_sdp_806",
-    sdp_version = "8.0.6",
-)
+[
+    qnx_sdp(
+        name = "qnx_sdp_" + version.replace(".", ""),
+        sdp_version = version,
+    )
+    for version in QNX_SDP_VERSION
+]
+
+[
+    sh_binary(
+        name = "copy_qnx_sdp_" + version.replace(".", ""),
+        srcs = ["//tools:sdp_copy.sh"],
+        args = [
+            "--runfile",
+            "$(rlocationpath :qnx_sdp_{})".format(version.replace(".", "")),
+        ],
+        data = [":qnx_sdp_" + version.replace(".", "")],
+    )
+    for version in QNX_SDP_VERSION
+]
