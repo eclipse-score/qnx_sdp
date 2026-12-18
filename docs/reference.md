@@ -72,6 +72,7 @@ For implementation details, see the following files:
 
 - [`BUILD.bazel`](../BUILD.bazel): bundled targets.
 - [`MODULE.bazel`](../MODULE.bazel): module dependencies and pinned CLI installer.
+- [`versions.bzl`](../versions.bzl): bundled QNX SDP version list.
 - [`rules/qnx_sdp.bzl`](../rules/qnx_sdp.bzl): SDP rule and patchset selection.
 - [`rules/qnx_softwarecentercli.bzl`](../rules/qnx_softwarecentercli.bzl):
   installer repository rule.
