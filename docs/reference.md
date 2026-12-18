@@ -79,3 +79,7 @@ For implementation details, see the following files:
   installation wrapper.
 - [`tools/qnx_credential_helper.py`](../tools/qnx_credential_helper.py):
   Bazel download credential helper.
+- [`tools/sdp_copy.sh`](../tools/sdp_copy.sh): helper script used by
+  `//:copy_qnx_sdp_805` and `//:copy_qnx_sdp_806` to copy SDP outputs.
+- [`tools/sdp_copy_test.sh`](../tools/sdp_copy_test.sh): unit tests for
+  `tools/sdp_copy.sh`.

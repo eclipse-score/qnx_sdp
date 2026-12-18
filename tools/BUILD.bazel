@@ -12,11 +12,19 @@
 # *******************************************************************************
 
 load("@rules_python//python:defs.bzl", "py_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 exports_files([
     "qnx_credential_helper.py",
     "sdp_copy.sh",
 ])
+
+sh_test(
+    name = "sdp_copy_test",
+    srcs = ["sdp_copy_test.sh"],
+    args = ["$(rlocationpath :sdp_copy.sh)"],
+    data = ["sdp_copy.sh"],
+)
 
 py_binary(
     name = "qnx_software_center_wrapper",

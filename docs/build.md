@@ -188,22 +188,29 @@ build --action_env=no_proxy=127.0.0.1,localhost
 
 ## Use the output
 
-The output is a Bazel tree artifact, not a source directory. Bazel can remove
-it when outputs are cleaned. To build and copy the bundled SDP 8.0.5 output to
-a stable location, run:
+The output is a Bazel tree artifact, not a source directory. Bazel marks it
+read-only and can remove it when you clean outputs. To build and copy a bundled
+SDP 8.0.5 output to a stable location (for example, to use with Bazel's
+`--override_repository`), run the following command:
 
 ```sh
-bazel run //:copy_qnx_sdp -- "DESTINATION"
+bazel run //:copy_qnx_sdp_805 -- DESTINATION
 ```
 
-Replace `DESTINATION` with a path that doesn't exist; its parent directory must
-exist. Relative paths are resolved from the directory where you run Bazel.
-The script follows symbolic links and copies their contents, including
-targets outside the output directory, so the copy doesn't depend on those
-links. It makes the copied files and directories writable by their owner,
-while retaining their other permissions. The copy fails for dangling or cyclic
-links and may leave an incomplete destination. For other SDP targets, copy
-their output separately.
+Replace `DESTINATION` with a path to a new or empty directory. On success, the
+script prints `Copied QNX SDP to DESTINATION` with the resolved path.
+
+To overwrite an existing non-empty destination, pass `--force` (`-f`). For SDP
+8.0.6, use `//:copy_qnx_sdp_806` instead.
+
+When copying, the script does the following:
+
+- Creates missing parent directories and resolves relative paths from the
+  directory where you run Bazel.
+- Copies the SDP contents directly into `DESTINATION` without nesting a
+  target-name subdirectory.
+- Preserves symbolic links (including dangling links) and executable bits.
+- Makes copied files and directories writable by their owner (`u+w`).
 
 Follow QNX license terms when distributing an SDP.
 For a packaging example, see [`tests/BUILD`](../tests/BUILD).
